@@ -42,6 +42,8 @@ const resultWindow = document.getElementById("result-window");
 const workspace = document.getElementById("workspace");
 const comicExport = document.getElementById("comic-export");
 const layerTransitionTimers = new Map();
+const layerTransitionRequests = new Map();
+const imagePreloadCache = new Map();
 
 function getCurrentStep() {
   return APP_STEPS[state.stepIndex];
@@ -74,12 +76,67 @@ function clearLayerTransition(transitionElement) {
   }
 }
 
-function setAnimatedLayer(baseElement, transitionElement, imagePath, useTransition = false) {
+function getLayerRequestKey(baseElement, transitionElement) {
+  return `${baseElement.id}::${transitionElement.id}`;
+}
+
+function createLayerRequestId(baseElement, transitionElement) {
+  const requestKey = getLayerRequestKey(baseElement, transitionElement);
+  const requestId = (layerTransitionRequests.get(requestKey) || 0) + 1;
+  layerTransitionRequests.set(requestKey, requestId);
+  return { requestKey, requestId };
+}
+
+function isLatestLayerRequest(requestKey, requestId) {
+  return layerTransitionRequests.get(requestKey) === requestId;
+}
+
+function preloadImage(imagePath) {
+  if (!imagePath) {
+    return Promise.resolve();
+  }
+
+  if (imagePreloadCache.has(imagePath)) {
+    return imagePreloadCache.get(imagePath);
+  }
+
+  const preloadPromise = new Promise((resolve) => {
+    const image = new Image();
+
+    image.onload = async () => {
+      try {
+        if (typeof image.decode === "function") {
+          await image.decode();
+        }
+      } catch (error) {
+        // decode can reject even when the image is usable, so we continue.
+      }
+
+      resolve();
+    };
+
+    image.onerror = () => {
+      resolve();
+    };
+
+    image.src = imagePath;
+
+    if (image.complete) {
+      image.onload();
+    }
+  });
+
+  imagePreloadCache.set(imagePath, preloadPromise);
+  return preloadPromise;
+}
+
+async function setAnimatedLayer(baseElement, transitionElement, imagePath, useTransition = false) {
   const currentBaseImage = getImageUrl(baseElement);
   const currentTransitionImage = getImageUrl(transitionElement);
   const visibleImage = transitionElement.style.display !== "none" && currentTransitionImage
     ? currentTransitionImage
     : currentBaseImage;
+  const { requestKey, requestId } = createLayerRequestId(baseElement, transitionElement);
 
   clearLayerTransition(transitionElement);
 
@@ -91,6 +148,14 @@ function setAnimatedLayer(baseElement, transitionElement, imagePath, useTransiti
   }
 
   if (!useTransition) {
+    if (imagePath) {
+      await preloadImage(imagePath);
+    }
+
+    if (!isLatestLayerRequest(requestKey, requestId)) {
+      return;
+    }
+
     setLayerImage(baseElement, imagePath);
     setLayerImage(transitionElement, null);
     transitionElement.classList.remove("is-visible");
@@ -118,6 +183,12 @@ function setAnimatedLayer(baseElement, transitionElement, imagePath, useTransiti
     }, 200);
 
     layerTransitionTimers.set(transitionElement.id, fadeOutTimer);
+    return;
+  }
+
+  await preloadImage(imagePath);
+
+  if (!isLatestLayerRequest(requestKey, requestId)) {
     return;
   }
 
@@ -183,6 +254,8 @@ function createOptionCard(option, stepKey) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "optionCard";
+  button.dataset.stepKey = stepKey;
+  button.dataset.optionId = option.id;
 
 const textOnlySteps = ["action", "emotion", "effect", "sound", "bubble"];
 const hideLabelSteps = ["story", "panel8"];
@@ -221,6 +294,16 @@ const hideLabel =
   return button;
 }
 
+function syncSelectedOptionCards(stepKey) {
+  const selected = getSelectedOption(stepKey);
+  const optionCards = optionsContainer.querySelectorAll(".optionCard");
+
+  optionCards.forEach((card) => {
+    const isSelected = Boolean(selected) && card.dataset.optionId === selected.id;
+    card.classList.toggle("optionCard--selected", isSelected);
+  });
+}
+
 function handleSelection(stepKey, option) {
   const prevStory = getSelectedOption("story");
   const prevAction = getSelectedOption("action");
@@ -235,7 +318,11 @@ function handleSelection(stepKey, option) {
     delete state.selections.emotion;
   }
 
-  render();
+  syncSelectedOptionCards(stepKey);
+  renderButtons();
+  renderEndingPreview();
+  renderStepWarning();
+  updateScene();
 }
 
 function renderOptions() {
