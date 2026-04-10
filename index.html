@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Как нарисовать комикс</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <h1 class="topbar__title">Как нарисовать комикс</h1>
+    </header>
+
+    <main class="content">
+      <section id="builder-screen" class="panel">
+        <div class="taskHeader">
+          <div>
+            <h2 class="h1" id="step-title">вязки</h2>
+            <p class="hint" id="step-hint">Как Гриша попал на пустые страницы комикса?</p>
+          </div>
+        </div>
+
+        <div id="ending-preview" class="endingPreview" hidden>
+          <div id="ending-preview-text" class="endingPreview__text"></div>
+        </div>
+        <div id="step-warning" class="stepWarning" hidden>
+  <div id="step-warning-text" class="stepWarning__text"></div>
+</div>
+
+        <div class="workspace" id="workspace">
+          <div class="sceneCol">
+            <div class="sceneCard">
+  <div class="sceneFrame">
+  <img id="scene-background" class="sceneLayer sceneLayer--bg" src="" alt="">
+  <img id="scene-character" class="sceneLayer sceneLayer--character sceneLayer--sceneTransition" src="" alt="">
+  <img id="scene-effect" class="sceneLayer sceneLayer--effect" src="" alt="">
+  <img id="scene-effect-transition" class="sceneLayer sceneLayer--effect sceneLayer--sceneTransition" src="" alt="">
+  <img id="scene-sound" class="sceneLayer sceneLayer--sound" src="" alt="">
+  <img id="scene-sound-transition" class="sceneLayer sceneLayer--sound sceneLayer--sceneTransition" src="" alt="">
+  <img id="scene-bubble" class="sceneLayer sceneLayer--bubble" src="" alt="">
+  <img id="scene-bubble-transition" class="sceneLayer sceneLayer--bubble sceneLayer--sceneTransition" src="" alt="">
+  <img id="scene-window" class="sceneLayer sceneLayer--window" src="" alt="">
+  <img id="scene-window-transition" class="sceneLayer sceneLayer--window sceneLayer--sceneTransition" src="" alt="">
+</div>
+            </div>
+          </div>
+
+          <div class="controlsCol">
+            <div id="options" class="optionsGrid"></div>
+          </div>
+        </div>
+
+        <div class="navRow">
+  <button id="back-btn" class="circleNavBtn" type="button" aria-label="Назад">←</button>
+  <button id="next-btn" class="circleNavBtn circleNavBtn--accent" type="button" aria-label="Дальше">→</button>
+</div>
+      </section>
+
+      <section id="result-screen" class="panel" hidden>
+  <div class="resultTop">
+  <div class="resultReadyBanner">
+    <span class="resultReadyBanner__icon">✓</span>
+    <h2 class="h1 resultReadyBanner__title">Готово!</h2>
+  </div>
+
+  <div class="actionsBar actionsBar--result">
+    <button id="download-btn" class="btn-primary" type="button">Скачать</button>
+    <button id="restart-btn" class="linkBtn" type="button">Собрать заново</button>
+  </div>
+</div>
+
+  <div id="comic-export" class="resultComic">
+
+  <div class="comicComposite">
+    <img
+      id="result-comic-done"
+      class="resultComicDone"
+      src="assets/comic/comic-done.png"
+      alt="Готовая часть комикса"
+    >
+
+    <div class="comicOverlay comicOverlay--panel7">
+  <img id="result-story-image" class="comicOverlay__image" src="" alt="">
+</div>
+
+<div class="comicOverlay comicOverlay--panel8">
+  <img id="result-panel8-image" class="comicOverlay__image" src="" alt="">
+</div>
+
+<div class="comicOverlay comicOverlay--panel9">
+  <div class="sceneFrame sceneFrame--result sceneFrame--overlay">
+    <img id="result-background" class="sceneLayer sceneLayer--bg" src="" alt="">
+    <img id="result-character" class="sceneLayer sceneLayer--character" src="" alt="">
+    <img id="result-effect" class="sceneLayer sceneLayer--effect" src="" alt="">
+    <img id="result-sound" class="sceneLayer sceneLayer--sound" src="" alt="">
+    <img id="result-bubble" class="sceneLayer sceneLayer--bubble" src="" alt="">
+    <img id="result-window" class="sceneLayer sceneLayer--window" src="" alt="">
+  </div>
+</div>
+  </div>
+</div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
