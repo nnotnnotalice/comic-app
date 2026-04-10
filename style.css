@@ -177,6 +177,7 @@ img {
 .optionCard {
   -webkit-appearance: none;
   appearance: none;
+  -webkit-tap-highlight-color: transparent;
   width: 100%;
   min-height: 150px;
   padding: 14px 12px;
@@ -193,6 +194,7 @@ img {
   justify-content: center;
   gap: 10px;
   text-align: center;
+  overflow: hidden;
 }
 
 .optionCard:hover {
@@ -229,6 +231,9 @@ img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  pointer-events: none;
+  backface-visibility: hidden;
+  transform: translateZ(0);
 }
 
 .optionCard__label {
@@ -434,6 +439,16 @@ img {
 
 .workspace--story .optionsGrid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.workspace--story .optionCard:hover,
+.workspace--story .optionCard--selected {
+  background: #fff;
+}
+
+.workspace--story .optionCard--selected {
+  border-color: rgba(138,142,233,0.95);
+  box-shadow: 0 0 0 4px rgba(138,142,233,0.18), 0 8px 18px rgba(138,142,233,0.22);
 }
 
 .workspace--ending .optionsGrid,
