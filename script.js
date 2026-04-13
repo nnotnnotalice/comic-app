@@ -351,10 +351,10 @@ function renderButtons() {
 
   backBtn.style.visibility = state.stepIndex === 0 ? "hidden" : "visible";
   nextBtn.disabled = !hasSelection;
-  nextBtn.textContent = "→";
-nextBtn.setAttribute(
-  "aria-label",
-  state.stepIndex === APP_STEPS.length - 1 ? "Готово" : "Дальше");
+  nextBtn.setAttribute(
+    "aria-label",
+    state.stepIndex === APP_STEPS.length - 1 ? "Готово" : "Дальше"
+  );
 }
 
 function renderEndingPreview() {
