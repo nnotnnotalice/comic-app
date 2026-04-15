@@ -234,6 +234,26 @@ function getWindowImage() {
   return phrase.imagesByBubble[bubble.id] || null;
 }
 
+function getStepTitle(step) {
+  if (step.key !== "panel8") {
+    return step.title;
+  }
+
+  const story = getSelectedOption("story");
+
+  if (!story) {
+    return step.title;
+  }
+
+  const panel8TitleByStory = {
+    "in-door": "Выбери кадр финала, если Гриша в начале вошёл в дверь",
+    "in-hole": "Выбери кадр финала, если Гриша в начале попал в яму",
+    "in-teleport": "Выбери кадр финала, если Гриша в начале телепортировался"
+  };
+
+  return panel8TitleByStory[story.id] || step.title;
+}
+
 /* НОВОЕ:
    Определяем базовую сцену для превью/результата.
    - если выбрана эмоция → берём сцену действие+эмоция
@@ -243,7 +263,7 @@ function getWindowImage() {
 
 function renderHeader() {
   const step = getCurrentStep();
-  stepTitle.textContent = step.title;
+  stepTitle.textContent = getStepTitle(step);
   stepHint.textContent = step.hint || "";
 }
 
